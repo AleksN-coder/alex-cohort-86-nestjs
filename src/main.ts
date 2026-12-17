@@ -11,7 +11,9 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
 
   const swaggerDocument = createSwaggerDocument(app);
-  SwaggerModule.setup('swagger', app, swaggerDocument);
+  SwaggerModule.setup('swagger', app, swaggerDocument, {
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }

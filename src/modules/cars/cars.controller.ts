@@ -15,6 +15,8 @@ import CarsService from './cars.service.js';
 import { CarsSaveDto } from './dto/requests/cars.save-dto.js';
 import { CarsDto } from './dto/responses/cars.dto.js';
 import { CarsUpdateDto } from './dto/requests/cars.update-dto.js';
+import { Roles } from '../auth/auth.decorators.js';
+import { ROLE } from '../users/enums/role.enum.js';
 
 // https://localhost:3000/cars
 @Controller('cars')
@@ -22,6 +24,7 @@ class CarsController {
   constructor(private readonly service: CarsService) {}
 
   // Создание car
+  @Roles(ROLE.ADMIN, ROLE.AGENT, ROLE.CLIENT)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async createCarRequest(@Body() saveCarDto: CarsSaveDto): Promise<CarsDto> {
@@ -29,11 +32,13 @@ class CarsController {
   }
 
   // Получить все активные cars
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @Get()
   async getAllActiveCarsRequest(): Promise<CarsDto[]> {
     return await this.service.getAllActiveCars();
   }
 
+  @Roles(ROLE.ADMIN, ROLE.AGENT, ROLE.CLIENT)
   // Получить активный car по id
   @Get(':id')
   @HttpCode(HttpStatus.OK)
@@ -43,6 +48,7 @@ class CarsController {
     return await this.service.getActiveCarById(id);
   }
 
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   // Обновить уже существующую car по id
   @Put(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -53,6 +59,7 @@ class CarsController {
     await this.service.updateCar(id, updateCarDto);
   }
 
+  @Roles(ROLE.ADMIN)
   // Удалить car по id
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -62,6 +69,7 @@ class CarsController {
     await this.service.deleteById(id);
   }
 
+  @Roles(ROLE.ADMIN)
   // Восстановить car по id
   @Put(':id/restore')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -71,6 +79,7 @@ class CarsController {
     await this.service.restoreById(id);
   }
 
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   // Добавть owner для active car
   @Put(':carId/set-owner/:userId')
   @HttpCode(HttpStatus.NO_CONTENT)

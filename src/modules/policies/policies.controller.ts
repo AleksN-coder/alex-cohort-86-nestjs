@@ -13,6 +13,8 @@ import {
 import PoliciesService from './policies.service.js';
 import { PoliciesSaveDto } from './dto/index.js';
 import { PoliciesDto } from './dto/index.js';
+import { Roles } from '../auth/auth.decorators.js';
+import { ROLE } from '../users/enums/role.enum.js';
 
 // https:localhost:3000/policies
 @Controller('policies')
@@ -20,6 +22,7 @@ class PoliciesController {
   constructor(private readonly service: PoliciesService) {}
 
   // отвечаем на запрос пользывателя на создание policies
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async createPoliciesRequest(
@@ -28,13 +31,15 @@ class PoliciesController {
     return await this.service.createPolicy(savePoliciesDto);
   }
 
-  // Получить вск активные policies
+  // Получить всt активные policies
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @Get()
   async getAllActivePoliciesRequest(): Promise<PoliciesDto[]> {
     return await this.service.getAllActivePolicies();
   }
 
   // получить активный policies по id
+  @Roles(ROLE.ADMIN, ROLE.AGENT, ROLE.CLIENT)
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getActivePoliciesByIdRequest(
@@ -44,6 +49,7 @@ class PoliciesController {
   }
 
   // Удалить policy по id
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deletePolicyByIdRequest(
@@ -52,8 +58,8 @@ class PoliciesController {
     await this.service.deleteById(id);
   }
 
-
   @Put(':id/restore')
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @HttpCode(HttpStatus.NO_CONTENT)
   async restorePolicyByIdRequest(
     @Param('id', ParseIntPipe) id: number,
@@ -62,6 +68,7 @@ class PoliciesController {
   }
 
   // Добавить policy for active car
+  @Roles(ROLE.ADMIN, ROLE.AGENT)
   @Put(':policyId/add-car/:carId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async setPolicyToActiveCarRequest(
